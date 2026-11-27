@@ -79,6 +79,7 @@ export function useOnlineGame() {
     let syncTimer: ReturnType<typeof setInterval> | undefined;
     let tickTimer: ReturnType<typeof setInterval> | undefined;
     let errorTimer: ReturnType<typeof setTimeout> | undefined;
+    const ERROR_SECONDS = 5;
     // The words of the describer's running turn: only their phone ever gets these
     let turnWords: { turn: number, words: string[] } | null = null;
     let offset = 0;
@@ -248,10 +249,13 @@ export function useOnlineGame() {
         }
     }
 
-    function showError(message: string): void {
+    // A message disappears by itself after ERROR_SECONDS; null clears it straight away
+    function showError(message: string | null): void {
         error.value = message;
         clearTimeout(errorTimer);
-        errorTimer = setTimeout(() => error.value = null, 4000);
+        if (message) {
+            errorTimer = setTimeout(() => error.value = null, ERROR_SECONDS * 1000);
+        }
     }
 
     // Back to the join screen, with a reason
@@ -262,8 +266,12 @@ export function useOnlineGame() {
         state.value = null;
         playerId.value = null;
         turnWords = null;
-        error.value = reason;
+        showError(reason);
+    }
+
+    function dismissError(): void {
         clearTimeout(errorTimer);
+        error.value = null;
     }
 
     // Out of the room for good: the server gives the seat up, so the game never waits for this player.
@@ -316,5 +324,5 @@ export function useOnlineGame() {
         ws?.close();
     });
 
-    return { state, game, reviewLeft, playerId, status, error, isHost, isDescriber, connect, send, leave, showError };
+    return { state, game, reviewLeft, playerId, status, error, isHost, isDescriber, connect, send, leave, showError, dismissError };
 }

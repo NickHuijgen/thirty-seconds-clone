@@ -82,13 +82,25 @@
         </button>
       </form>
 
-      <p
+      <!-- Disappears after a few seconds by itself (useOnlineGame), or straight away when tapped -->
+      <div
           v-if="error"
-          class="mt-6 rounded-2xl bg-red-50 p-4 font-semibold text-red-800"
           role="alert"
+          class="mt-6"
       >
-        {{ error }}
-      </p>
+        <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-2xl bg-red-50 p-4 text-left font-semibold text-red-800"
+            @click="emit('dismiss')"
+        >
+          <span class="flex-1">{{ error }}</span>
+          <span
+              class="material-icons"
+              aria-hidden="true"
+          >close</span>
+          <span class="sr-only">Sluit melding</span>
+        </button>
+      </div>
 
       <RouterLink
           to="/game"
@@ -139,7 +151,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits<{ submit: [name: string, code: string | null], invalid: [message: string] }>();
+const emit = defineEmits<{ submit: [name: string, code: string | null], invalid: [message: string], dismiss: [] }>();
 
 const id = useId();
 const name = ref(props.initialName);

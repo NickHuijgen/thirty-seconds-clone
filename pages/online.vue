@@ -12,6 +12,7 @@
         :error="error"
         @submit="joinOrCreate"
         @invalid="showError"
+        @dismiss="dismissError"
     />
     <OnlineLobby
         v-else-if="!state.game.is_in_progress && !state.game.is_finished"
@@ -166,7 +167,7 @@ import { loadSound } from "~/utils/sounds";
 const route = useRoute();
 const router = useRouter();
 
-const { state, game, reviewLeft, playerId, status, error, isHost, isDescriber, connect, send, leave, showError } = useOnlineGame();
+const { state, game, reviewLeft, playerId, status, error, isHost, isDescriber, connect, send, leave, showError, dismissError } = useOnlineGame();
 
 const busy = ref(false);
 const confirmKickDescriber = ref<InstanceType<typeof ConfirmDialog> | null>(null);
