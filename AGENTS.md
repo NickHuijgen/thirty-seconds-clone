@@ -293,9 +293,11 @@ between three screens:
      their category icon (`utils/categories.ts`), and the countdown ring
      (`TURN_SECONDS`, 30), which turns amber at 10 s and red (pulsing) at
      5 s. Plays `turn-start` at the start and `vine-boom` at 1 second
-     left. Tapping the ring → `forceEndTurn()`.
+     left. Tapping the ring → `forceEndTurn()`. The cards are toggles
+     too: the describer can tick a word as soon as it's guessed, to keep
+     track, and the ticks carry over to the scoring screen.
    - `PostTurn.vue` (`is_applying_score`): "Tijd is om!", a red flash,
-     the same cards as toggles, "Klaar · N geraden" →
+     the same cards as toggles (with the ticks from the turn), "Klaar · N geraden" →
      `finishTurn(count)`: adds the score, records `last_turn`, checks for
      a winner, advances to the next team and saves.
 3. **Post game** (`PostGame.vue`, `is_finished`): full-screen in the
@@ -394,7 +396,8 @@ send what the player did. The host is just a player with extra rights.
    from everyone in the room (`setPlayers()`, see Modes). A fourth person
    joining switches the lobby back to teams.
 3. **Turns**: the same three screens. Describer: "Start beurt", the
-   words, tap the ring to stop, tick, "Klaar". Everyone else: who's up,
+   words (tickable already during the turn), tap the ring to stop,
+   tick, "Klaar". Everyone else: who's up,
    the ring without words, then the same cards read-only with the ticks
    coming in live, and "Speler 4 telt de punten…". The describer's
    teammates get "Jij moet raden!" on the handoff screen and a big
@@ -425,7 +428,10 @@ During a running turn only the describer's socket gets them (a `words`
 message, sent again if they reconnect mid-turn). The shared `state` has
 `active_words: []` until the turn ends; from then on everyone gets the
 words and `guessed` (the indexes the describer ticked), and every tick
-sends a new state — that's how the other teams check the score. After
+sends a new state — that's how the other teams check the score.
+`guessed` is in the state during the turn too (the describer ticks
+while describing): only indexes, never words, and the other phones
+don't show them until the turn ends. After
 `finishTurn` the words and ticks stay in `last_turn` (`words`,
 `guessed`, online only) for the next handoff screen.
 
@@ -451,7 +457,7 @@ fix get a Dutch `error` (shown as a red pill).
 | `ping {t0}` | Clock sync, answered straight away. |
 | `leave` | "Verlaat lobby": out of the room for good (see Leaving). |
 | `setMaxScore`, `addTeam`, `removeTeam`, `renameTeam`, `assignPlayer {playerId, teamIndex}`, `kick`, `start`, `restart` | Host. `teamIndex` is the position in `game.teams`. |
-| `startTurn`, `endTurnEarly`, `setWord {index, guessed}`, `finishTurn` (all with `turn`) | Describer. The first `finishTurn` starts the review; after a veto it scores. |
+| `startTurn`, `endTurnEarly`, `setWord {index, guessed}`, `finishTurn` (all with `turn`) | Describer. `setWord` during the running turn and while scoring (not in the review). The first `finishTurn` starts the review; after a veto it scores. |
 | `veto {turn}` | Another team, during the review. |
 
 | Server → phone | |

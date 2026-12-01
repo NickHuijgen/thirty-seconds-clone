@@ -442,7 +442,10 @@ function apply(room: RoomData, playerId: string, message: ClientMessage, now: nu
 
         case 'setWord': {
             const { index, guessed } = message;
-            if (current !== 'scoring' || message.turn !== room.turn || !canScore(room, playerId)
+            // During the turn only the describer ticks (to keep track); while scoring, whoever may score
+            const mayTick = current === 'turn' ? playerId === describerId(room)
+                : current === 'scoring' && canScore(room, playerId);
+            if (!mayTick || message.turn !== room.turn
                 || !Number.isInteger(index) || index < 0 || index >= room.active_words.length) {
                 return NONE;
             }

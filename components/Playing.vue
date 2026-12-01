@@ -37,7 +37,9 @@
         :game="game"
         :is-describer="isDescriber"
         :is-guesser="isGuesser"
+        :guessed="guessed"
         @end-turn="emit('end-turn')"
+        @toggle-word="index => emit('toggle-word', index)"
     />
   </Transition>
 </template>

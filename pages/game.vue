@@ -43,7 +43,7 @@ import { useTurnHaptics } from "~/composables/useTurnHaptics";
 
 const game = ref(new Game(50, words, loadSound));
 
-// The words ticked on the scoring screen, as indexes into active_words
+// The words ticked during the turn and on the scoring screen, as indexes into active_words
 const guessed = ref<number[]>([]);
 
 useWakeLock(computed(() => game.value.is_in_progress && !game.value.is_finished));

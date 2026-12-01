@@ -24,7 +24,7 @@
               v-if="isDescriber"
               class="text-sm text-gray-500"
           >
-            Tik op de klok om te stoppen
+            Tik op geraden woorden, op de klok om te stoppen
           </p>
         </div>
 
@@ -122,17 +122,35 @@
         <li
             v-for="(word, index) in game.active_words"
             :key="index"
-            class="flex min-h-0 flex-1 items-center gap-3 rounded-2xl bg-white px-4 shadow-sm motion-safe:animate-deal-in"
+            class="flex min-h-0 flex-1 motion-safe:animate-deal-in"
             :style="{ animationDelay: `${index * 50}ms` }"
         >
-          <span
-              class="material-icons shrink-0 text-gray-400"
-              aria-hidden="true"
+          <!-- The describer can tick a word as soon as it's guessed; the ticks carry over to the scoring screen -->
+          <button
+              type="button"
+              class="flex min-h-0 w-full flex-1 items-center gap-3 rounded-2xl border-2 px-4 text-left shadow-sm transition-colors"
+              :class="guessed.includes(index)
+                ? 'border-green-500 bg-green-100 motion-safe:animate-pop'
+                : 'border-transparent bg-white'"
+              :aria-pressed="guessed.includes(index)"
+              @click="emit('toggle-word', index)"
           >
-            {{ categoryOf(index).icon }}
-          </span>
-          <span class="sr-only">{{ categoryOf(index).label }}:</span>
-          <span class="line-clamp-2 text-[clamp(1.25rem,3.4dvh,1.5rem)] leading-snug font-bold break-words">{{ word }}</span>
+            <span
+                class="material-icons shrink-0 text-gray-400"
+                aria-hidden="true"
+            >
+              {{ categoryOf(index).icon }}
+            </span>
+            <span class="sr-only">{{ categoryOf(index).label }}:</span>
+            <span class="line-clamp-2 flex-1 text-[clamp(1.25rem,3.4dvh,1.5rem)] leading-snug font-bold break-words">{{ word }}</span>
+            <span
+                class="material-icons shrink-0 text-green-700"
+                :class="guessed.includes(index) ? '' : 'invisible'"
+                aria-hidden="true"
+            >
+              check_circle
+            </span>
+          </button>
         </li>
       </ul>
     </Screen>
@@ -140,7 +158,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, type PropType } from "vue";
 import Game, { CATEGORIES, TURN_SECONDS } from "~/models/Game";
 import Screen from "~/components/Screen.vue";
 import { CATEGORY_INFO } from "~/utils/categories";
@@ -156,6 +174,11 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Indexes into game.active_words that the describer has ticked as guessed
+  guessed: {
+    type: Array as PropType<number[]>,
+    required: true,
+  },
   // Online: this phone belongs to one of the describer's teammates
   isGuesser: {
     type: Boolean,
@@ -163,7 +186,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['end-turn']);
+const emit = defineEmits(['end-turn', 'toggle-word']);
 
 const RING = {
   calm: { stroke: 'stroke-green-500', text: 'fill-gray-800' },

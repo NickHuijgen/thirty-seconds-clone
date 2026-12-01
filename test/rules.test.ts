@@ -292,8 +292,25 @@ test('finishing before time is up does nothing', () => {
     send(room, describer, { type: 'startTurn', turn: room.turn });
 
     assert.deepEqual(send(room, describer, { type: 'finishTurn', turn: room.turn }, T0 + 1000), { changed: false });
-    assert.deepEqual(send(room, describer, { type: 'setWord', turn: room.turn, index: 0, guessed: true }, T0 + 1000), { changed: false });
     assert.equal(phase(room, T0 + 1000), 'turn');
+});
+
+test('the describer can tick words during the turn, and the ticks carry over to scoring', () => {
+    const room = startedRoom();
+    const describer = describerId(room)!;
+    const turn = room.turn;
+    send(room, describer, { type: 'startTurn', turn });
+
+    assert.deepEqual(send(room, describer, { type: 'setWord', turn, index: 2, guessed: true }, T0 + 1000), { changed: true });
+    assert.deepEqual(send(room, describer, { type: 'setWord', turn, index: 0, guessed: true }, T0 + 2000), { changed: true });
+    assert.deepEqual(send(room, describer, { type: 'setWord', turn, index: 2, guessed: false }, T0 + 3000), { changed: true });
+    assert.deepEqual(send(room, others(room, describer)[0]!, { type: 'setWord', turn, index: 1, guessed: true }, T0 + 3000), { changed: false }, 'not the describer');
+    assert.equal(phase(room, T0 + 3000), 'turn');
+    assert.deepEqual(view(room, T0 + 3000).active_words, [], 'the words stay hidden');
+
+    send(room, describer, { type: 'endTurnEarly', turn }, T0 + 4000);
+    assert.equal(phase(room, T0 + 4000), 'scoring');
+    assert.deepEqual(room.guessed, [0]);
 });
 
 test('the describer ticks words live, idempotently, and the score comes from the ticks', () => {
