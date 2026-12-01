@@ -1,7 +1,7 @@
 // The rules of an online room: joining, the lobby, and playing turns with the same Game model as the
 // one-phone mode. Plain TypeScript without Cloudflare, so `node --test` runs it (test/rules.test.ts);
 // server/Room.ts is the Durable Object that stores a RoomData and sends what this module decides.
-import Game, { TURN_SECONDS, type LastTurn, type SavedGame, type WordLists } from '../models/Game.ts';
+import Game, { SCORE_OPTIONS, TURN_SECONDS, type LastTurn, type SavedGame, type WordLists } from '../models/Game.ts';
 import Team from '../models/Team.ts';
 import Player from '../models/Player.ts';
 import { MAX_MEMBERS, MAX_NAME_LENGTH, playsWithoutTeams, REVIEW_GRACE, REVIEW_SECONDS, type ClientMessage, type RoomView, type ServerMessage } from './protocol.ts';
@@ -12,7 +12,6 @@ export const ROOM_LIFETIME = 4 * 60 * 60 * 1000;
 // The turn ends this long after TURN_SECONDS, so every phone has the start before the countdown runs
 export const START_DELAY = 500;
 
-export const SCORE_OPTIONS = [10, 25, 50, 100];
 
 export interface Member {
     id: string;

@@ -12,6 +12,7 @@ import { parseArgs } from 'node:util';
 import {
     CLOSE_KICKED, CLOSE_LEFT, CLOSE_ROOM_GONE, playsWithoutTeams, type ClientMessage, type RoomView, type ServerMessage,
 } from '../server/protocol.ts';
+import { SCORE_OPTIONS } from '../models/Game.ts';
 
 const HELP = `Bot players for online play, against a local dev server.
 
@@ -23,7 +24,7 @@ const HELP = `Bot players for online play, against a local dev server.
   --base URL      the dev server (default http://localhost:5173; a phone on the Wi-Fi needs the
                   network address \`npm run dev -- --host\` prints, e.g. http://192.168.1.20:5173)
   --veto MODE     how bots veto a person's turn: alternate (default: every other turn), always, never
-  --score N       target score: 10 (default), 25, 50 or 100
+  --score N       target score: ${SCORE_OPTIONS.join(', ')} (default 10)
   --delay S       seconds between everyone being there and the start (default 5)
 
 With 2 or 3 players in the room the game is a duo or trio; with 4 or more the host bot puts everyone in
@@ -65,7 +66,7 @@ function fail(message: string): never {
 
 if (!Number.isInteger(BOTS) || BOTS < 1 || BOTS > NAMES.length) fail(`--bots must be 1 to ${NAMES.length}`);
 if (!Number.isInteger(HUMANS) || HUMANS < 0) fail('--humans must be 0 or more');
-if (![10, 25, 50, 100].includes(SCORE)) fail('--score must be 10, 25, 50 or 100');
+if (!SCORE_OPTIONS.includes(SCORE)) fail(`--score must be one of ${SCORE_OPTIONS.join(', ')}`);
 if (!['alternate', 'always', 'never'].includes(VETO)) fail('--veto must be alternate, always or never');
 
 // Never production: every room there counts against the Workers Free plan

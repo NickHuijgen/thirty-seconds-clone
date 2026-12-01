@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TURN_SECONDS } from '../models/Game.ts';
+import { SCORE_OPTIONS, TURN_SECONDS } from '../models/Game.ts';
 import {
     canScore, canVeto, createRoom, describerId, disconnect, handle, isExpired, join, messagesFor, nextAlarm,
     parseMessage, phase, ROOM_LIFETIME, settle, START_DELAY, view, type RoomData,
@@ -121,7 +121,11 @@ test('only the host changes the lobby', () => {
 
     assert.deepEqual(send(room, 'p1', { type: 'setMaxScore', score: 10 }), { changed: true });
     assert.equal(room.game.max_score, 10);
-    assert.deepEqual(send(room, 'p1', { type: 'setMaxScore', score: 7 }), { changed: false }, 'only 10/25/50/100');
+    assert.deepEqual(send(room, 'p1', { type: 'setMaxScore', score: 7 }), { changed: false }, 'only the options');
+    for (const score of SCORE_OPTIONS) {
+        send(room, 'p1', { type: 'setMaxScore', score });
+        assert.equal(room.game.max_score, score, `the server accepts ${score}`);
+    }
 });
 
 test('the host assigns players to teams; players can not pick their own team', () => {

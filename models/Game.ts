@@ -14,6 +14,9 @@ export type LoadSound = (sound: Sound) => { play(): void };
 
 export const TURN_SECONDS = 30;
 
+// The target scores to choose from, on one phone and online (the server refuses anything else)
+export const SCORE_OPTIONS = [10, 20, 30, 40, 50, 100];
+
 export const STORAGE_KEY = 'thirty-seconds-game';
 
 const SAVE_DURATION = 4 * 60 * 60 * 1000; // 4 hours in milliseconds

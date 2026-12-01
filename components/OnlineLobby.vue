@@ -192,7 +192,7 @@
           Tot hoeveel punten spelen we?
         </legend>
 
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <label
               v-for="score in SCORE_OPTIONS"
               :key="score"
@@ -257,12 +257,11 @@ import ActionButton from "~/components/ActionButton.vue";
 import RemoveButton from "~/components/RemoveButton.vue";
 import MemberRow from "~/components/MemberRow.vue";
 import LeaveButton from "~/components/LeaveButton.vue";
+import { SCORE_OPTIONS } from "~/models/Game";
 import { describeDuration, gameMinutes } from "~/utils/duration";
 import { MAX_NAME_LENGTH, playsWithoutTeams, type ClientMessage, type MemberView, type RoomView } from "~/server/protocol";
 import { usePageColour } from "~/composables/usePageColour";
 import { PAGE_SETUP, TEAM_STYLES } from "~/utils/teamColours";
-
-const SCORE_OPTIONS = [10, 25, 50, 100];
 
 const props = defineProps({
   state: {

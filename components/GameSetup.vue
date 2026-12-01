@@ -146,7 +146,7 @@
           Tot hoeveel punten spelen we?
         </legend>
 
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <label
               v-for="score in SCORE_OPTIONS"
               :key="score"
@@ -182,7 +182,7 @@
 
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
-import Game from "~/models/Game";
+import Game, { SCORE_OPTIONS } from "~/models/Game";
 import TeamSetup from "~/components/TeamSetup.vue";
 import Team from "~/models/Team";
 import Player from "~/models/Player";
@@ -191,8 +191,6 @@ import ActionButton from "~/components/ActionButton.vue";
 import { usePageColour } from "~/composables/usePageColour";
 import { PAGE_SETUP } from "~/utils/teamColours";
 import { describeDuration, gameMinutes } from "~/utils/duration";
-
-const SCORE_OPTIONS = [10, 25, 50, 100];
 
 // 2 and 3 are the duo and trio modes; 4 stands for "4 or more", in teams
 const COUNT_OPTIONS = [

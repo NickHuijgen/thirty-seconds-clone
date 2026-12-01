@@ -275,8 +275,9 @@ between three screens:
    and "Begin nieuw spel" calls `setPlayers()` before `setUp()` (see
    Modes). With 4+, add or
    rename teams and players (minimum 2 teams, 2 players per team — the
-   remove button only shows above that), pick the target score (10, 25,
-   50, 100 — radio buttons styled as four tap targets). "Begin nieuw spel" calls `setUp()`: clears the saved game
+   remove button only shows above that), pick the target score (`SCORE_OPTIONS` in `models/Game.ts`: 10, 20,
+   30, 40, 50, 100 — radio buttons styled as tap targets, two rows of
+   three, with the expected length under them, `utils/duration.ts`). "Begin nieuw spel" calls `setUp()`: clears the saved game
    (unless restarting), shuffles teams and each team's players
    (`generateTeamIndexes()`), copies the word lists into `available`,
    sets `is_in_progress`. If a saved game exists, "Ga verder met bestaand
