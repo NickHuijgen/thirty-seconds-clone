@@ -210,13 +210,21 @@
             </span>
           </label>
         </div>
+        <p class="mt-2 text-sm text-gray-600">
+          {{ durationText }}
+        </p>
       </fieldset>
-      <p
+      <div
           v-else
-          class="mt-8 font-semibold"
+          class="mt-8"
       >
-        We spelen tot {{ state.game.max_score }} punten
-      </p>
+        <p class="font-semibold">
+          We spelen tot {{ state.game.max_score }} punten
+        </p>
+        <p class="mt-1 text-sm text-gray-600">
+          {{ durationText }}
+        </p>
+      </div>
 
       <LeaveButton
           class="mt-8 self-center text-gray-700"
@@ -249,6 +257,7 @@ import ActionButton from "~/components/ActionButton.vue";
 import RemoveButton from "~/components/RemoveButton.vue";
 import MemberRow from "~/components/MemberRow.vue";
 import LeaveButton from "~/components/LeaveButton.vue";
+import { describeDuration, gameMinutes } from "~/utils/duration";
 import { MAX_NAME_LENGTH, playsWithoutTeams, type ClientMessage, type MemberView, type RoomView } from "~/server/protocol";
 import { usePageColour } from "~/composables/usePageColour";
 import { PAGE_SETUP, TEAM_STYLES } from "~/utils/teamColours";
@@ -278,6 +287,17 @@ const copied = ref(false);
 usePageColour(() => PAGE_SETUP);
 
 const withoutTeams = computed(() => playsWithoutTeams(props.state.members.length));
+
+// A duo or trio plays with everyone in the room; otherwise only teams the host put someone in take part
+const durationText = computed(() => {
+  const players = props.state.members.length;
+  const teams = withoutTeams.value
+    ? players
+    : props.state.game.teams.filter(team => team.players.length > 0).length;
+  const who = withoutTeams.value ? `${players} spelers` : `${Math.max(teams, 2)} teams`;
+
+  return `Duurt ${describeDuration(gameMinutes(props.state.game.max_score, teams))} met ${who}`;
+});
 
 const hostName = computed(() => props.state.members.find(m => m.id === props.state.host_id)?.name ?? 'De host');
 

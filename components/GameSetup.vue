@@ -163,6 +163,9 @@
             </span>
           </label>
         </div>
+        <p class="mt-2 text-sm text-gray-600">
+          {{ durationText }}
+        </p>
       </fieldset>
 
       <template #action>
@@ -187,6 +190,7 @@ import Screen from "~/components/Screen.vue";
 import ActionButton from "~/components/ActionButton.vue";
 import { usePageColour } from "~/composables/usePageColour";
 import { PAGE_SETUP } from "~/utils/teamColours";
+import { describeDuration, gameMinutes } from "~/utils/duration";
 
 const SCORE_OPTIONS = [10, 25, 50, 100];
 
@@ -212,6 +216,14 @@ const inputId = useId();
 
 // Back on this screen after "Begin opnieuw", the same mode and names again
 const count = ref(props.game.mode === 'duo' ? 2 : props.game.mode === 'trio' ? 3 : 4);
+
+// A duo is 2 one-player teams, a trio 3 pairs; with 4+ it's the teams as set up
+const durationText = computed(() => {
+  const teams = count.value < 4 ? count.value : props.game.teams.length;
+  const who = count.value < 4 ? `${count.value} spelers` : `${teams} teams`;
+
+  return `Duurt ${describeDuration(gameMinutes(props.game.max_score, teams))} met ${who}`;
+});
 const names = ref(
   props.game.mode === 'duo' ? props.game.teams.map(team => team.players[0]!.name)
     : props.game.mode === 'trio' ? props.game.trioPlayers().map(player => player.name)
